@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Desaparecidos</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f2f4f8;
+    margin: 0;
+    padding: 0;
+}
+
+.container {
+    max-width: 500px;
+    margin: auto;
+    padding: 20px;
+}
+
+h1 {
+    text-align: center;
+    color: #333;
+}
+
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    background: #007BFF;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+    margin-top: 5px;
+}
+
+button:hover {
+    background: #0056b3;
+}
+
+.lista-item {
+    background: #fff;
+    padding: 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    box-shadow: 0 1px 5px rgba(0,0,0,0.1);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🔍 Desaparecidos</h1>
+
+<div class="card">
+<h3>Cadastrar Pessoa</h3>
+<input id="nome" placeholder="Nome">
+<input id="idade" placeholder="Idade">
+<input id="descricao" placeholder="Descrição">
+<button onclick="cadastrar()">Cadastrar</button>
+</div>
+
+<div class="card">
+<h3>Buscar</h3>
+<input id="busca" placeholder="Digite um nome">
+<button onclick="buscar()">Buscar</button>
+<button onclick="listar()">Ver todos</button>
+</div>
+
+<div class="card">
+<h3>Lista</h3>
+<div id="lista"></div>
+</div>
+
+</div>
+
+<script>
+const API = "http://localhost:3000/desaparecidos";
+
+function cadastrar() {
+    const nome = document.getElementById('nome').value;
+    const idade = document.getElementById('idade').value;
+    const descricao = document.getElementById('descricao').value;
+
+    fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome, idade, descricao })
+    })
+    .then(() => {
+        listar();
+        limpar();
+    });
+}
+
+function listar() {
+    fetch(API)
+    .then(res => res.json())
+    .then(data => mostrarLista(data));
+}
+
+function buscar() {
+    const nome = document.getElementById('busca').value;
+
+    fetch(API + "/busca/" + nome)
+    .then(res => res.json())
+    .then(data => mostrarLista(data));
+}
+
+function mostrarLista(data) {
+    const lista = document.getElementById('lista');
+    lista.innerHTML = "";
+
+    data.forEach(p => {
+        lista.innerHTML += `
+            <div class="lista-item">
+                <strong>${p.nome}</strong><br>
+                Idade: ${p.idade}<br>
+                ${p.descricao}
+            </div>
+        `;
+    });
+}
+
+function limpar() {
+    document.getElementById('nome').value = "";
+    document.getElementById('idade').value = "";
+    document.getElementById('descricao').value = "";
+}
+
+listar();
+</script>
+
+</body>
+</html>
